@@ -8,6 +8,7 @@
 #include <wchar.h>
 #include <unistd.h>
 #include <time.h>
+#include <locale.h>
 
 #include <ofc/config.h>
 #include <ofc/framework.h>
@@ -83,6 +84,14 @@ void smbcp_configure(void);
  */
 void smbcp_init(void)
 {
+  /*
+   * Pick up the environment's locale (LANG / LC_* / LC_ALL). A C program
+   * starts in the "C" locale regardless of env vars; without this call,
+   * mbsrtowcs() treats every byte >= 0x80 as an invalid multibyte sequence
+   * and silently truncates argv URLs that contain non-ASCII credentials.
+   */
+  setlocale(LC_ALL, "");
+
 #if defined(INIT_ON_LOAD)
   /*
    * Force an SMB library load, which will force initialization
